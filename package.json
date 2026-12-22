@@ -1,7 +1,6 @@
 {
   "name": "egypt-high-school-research-generator",
   "version": "1.0.0",
-  "type": "module",
   "description": "Arabic RTL web application for generating high-school research papers for 2nd-year secondary students in Egypt using Gemini API",
   "main": "server.js",
   "scripts": {
