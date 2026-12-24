@@ -1,0 +1,605 @@
+/* Self-hosted Cairo (Arabic + Latin subsets) so pagination measurements are
+   always taken with the exact font used for preview and printing. */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('fonts/cairo-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+}
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('fonts/cairo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --bg-color: #FFFFFF;
+  --card-bg: #F9FAFB;
+  --card-border: #E5E7EB;
+  --text-primary: #1F2937;
+  --text-secondary: #4B5563;
+  --accent-red: #DC2626;
+  --accent-red-dark: #B91C1C;
+  --accent-red-light: #FEE2E2;
+  --input-bg: #FFFFFF;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+
+[data-theme="dark"] {
+  --bg-color: #0F172A;
+  --card-bg: #1E293B;
+  --card-border: #334155;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --accent-red: #EF4444;
+  --accent-red-dark: #DC2626;
+  --accent-red-light: rgba(239, 68, 68, 0.15);
+  --input-bg: #0F172A;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Cairo', sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  direction: rtl;
+  text-align: right;
+  line-height: 1.7;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Header */
+header {
+  background-color: var(--card-bg);
+  border-bottom: 3px solid var(--accent-red);
+  padding: 1.25rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.brand-logo {
+  background-color: var(--accent-red);
+  color: white;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.brand-title h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.brand-title p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.theme-toggle-btn {
+  background: var(--input-bg);
+  border: 2px solid var(--card-border);
+  color: var(--text-primary);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--accent-red);
+  color: var(--accent-red);
+}
+
+/* Main Container */
+.container {
+  max-width: 900px;
+  margin: 2.5rem auto;
+  padding: 0 1.5rem;
+}
+
+/* Form Card */
+.form-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-top: 5px solid var(--accent-red);
+  border-radius: 16px;
+  padding: 2.5rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 2.5rem;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent-red);
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 2px dashed var(--card-border);
+  padding-bottom: 0.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+select, input[type="text"], input[type="number"], input[type="date"], textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: var(--input-bg);
+  border: 2px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 1rem;
+  outline: none;
+}
+
+select:focus, input:focus, textarea:focus {
+  border-color: var(--accent-red);
+  box-shadow: 0 0 0 3px var(--accent-red-light);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+@media(max-width: 768px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Members Container */
+.member-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.remove-member-btn {
+  background: var(--accent-red-light);
+  color: var(--accent-red);
+  border: none;
+  padding: 0 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.add-member-btn {
+  background: transparent;
+  color: var(--accent-red);
+  border: 2px dashed var(--accent-red);
+  padding: 0.6rem;
+  width: 100%;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.add-member-btn:hover {
+  background: var(--accent-red-light);
+}
+
+/* Submit Button */
+.submit-btn {
+  background: var(--accent-red);
+  color: white;
+  border: none;
+  width: 100%;
+  padding: 1rem;
+  border-radius: 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+  margin-top: 1rem;
+}
+
+.submit-btn:hover {
+  background: var(--accent-red-dark);
+}
+
+.submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Progress Box */
+.progress-box {
+  background: var(--card-bg);
+  border: 2px solid var(--accent-red);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-top: 2rem;
+  display: none;
+}
+
+.progress-header {
+  font-weight: 700;
+  color: var(--accent-red);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.progress-bar-container {
+  width: 100%;
+  height: 10px;
+  background: var(--card-border);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.progress-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--accent-red);
+  transition: width 0.4s ease;
+}
+
+.progress-status-text {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Result Container & Preview */
+.result-container {
+  display: none;
+  margin-top: 3rem;
+}
+
+.result-actions {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  justify-content: center;
+}
+
+.action-btn {
+  background: var(--accent-red);
+  color: white;
+  border: none;
+  padding: 0.85rem 1.75rem;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  box-shadow: 0 4px 10px rgba(220,38,38,0.25);
+}
+
+.action-btn.secondary {
+  background: var(--card-bg);
+  color: var(--text-primary);
+  border: 2px solid var(--card-border);
+}
+
+.action-btn:hover {
+  filter: brightness(0.9);
+}
+
+/* Paper Preview (real measured A4 pages) */
+.paper-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  background: transparent;
+  padding: 0;
+  direction: rtl;
+}
+
+.pdf-measure-ruler {
+  position: absolute !important;
+  left: -10000px !important;
+  top: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  z-index: -1 !important;
+  width: 210mm;
+}
+
+.pdf-page {
+  width: 210mm;
+  height: 296mm;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  color: #1F2937;
+  direction: rtl;
+  text-align: right;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.pdf-page.cover-page {
+  padding: 13mm;
+  border: 4px double var(--accent-red);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-page-number {
+  text-align: center;
+  font-size: 0.85rem;
+  color: #6B7280;
+  font-weight: 700;
+  margin-top: 0.75rem;
+}
+
+.cover-header {
+  text-align: center;
+  border-bottom: 2px solid var(--accent-red);
+  padding-bottom: 1.5rem;
+}
+
+.cover-header h3 {
+  font-size: 1.2rem;
+  color: #4B5563;
+  font-weight: 700;
+}
+
+.cover-header h2 {
+  font-size: 1.45rem;
+  color: #1F2937;
+  font-weight: 900;
+  margin-top: 0.25rem;
+}
+
+.cover-body {
+  text-align: center;
+  margin: auto 0;
+}
+
+.cover-subject-badge {
+  display: inline-block;
+  background: var(--accent-red-light);
+  color: var(--accent-red);
+  padding: 0.5rem 1.5rem;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--accent-red);
+}
+
+.cover-title {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #1F2937;
+  line-height: 1.45;
+  margin-bottom: 1rem;
+}
+
+.cover-subtitle {
+  font-size: 1.05rem;
+  color: #6B7280;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.cover-footer-box {
+  background: #F9FAFB;
+  border: 2px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-top: auto;
+}
+
+.cover-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  font-size: 0.9rem;
+}
+
+.cover-info-item strong {
+  color: var(--accent-red);
+}
+
+.pdf-page.research-section-page {
+  padding: 15mm 15mm 12mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.research-page-header {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 2px solid var(--accent-red);
+  padding-bottom: 0.45rem;
+  font-size: 0.78rem;
+  color: #6B7280;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.research-page-header span:last-child {
+  text-align: left;
+  max-width: 55%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.research-page-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.research-page-content h2,
+.research-page-content h3 {
+  color: var(--accent-red);
+  margin-top: 0.9rem;
+  margin-bottom: 0.5rem;
+  border-right: 4px solid var(--accent-red);
+  padding-right: 0.65rem;
+  font-size: 1.12rem;
+  line-height: 1.45;
+  break-after: avoid;
+  page-break-after: avoid;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.research-page-content h2.page-main-heading {
+  text-align: center;
+  border-right: none;
+  padding-right: 0;
+  border-bottom: 2px solid var(--accent-red);
+  padding-bottom: 0.35rem;
+  font-size: 1.25rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.research-page-content p {
+  margin: 0 0 0.75rem 0;
+  text-align: justify;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.research-page-content ul.page-list,
+.research-page-content ol.page-list {
+  margin: 0 1.25rem 0.75rem 0;
+  padding-right: 1.1rem;
+  line-height: 1.7;
+  font-size: 0.88rem;
+}
+
+.research-page-content ul.page-list li,
+.research-page-content ol.page-list li {
+  margin-bottom: 0.3rem;
+}
+
+.research-page-footer {
+  flex: 0 0 auto;
+  border-top: 1px solid #E5E7EB;
+  padding-top: 0.45rem;
+  display: flex;
+  justify-content: center;
+  font-size: 0.78rem;
+  color: #6B7280;
+  font-weight: 700;
+  margin-top: 0.75rem;
+}
+
+/* Print Styles: each measured .pdf-page maps to exactly one A4 sheet */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm;
+  }
+
+  header,
+  .form-card,
+  .result-actions,
+  .progress-box,
+  .pdf-measure-ruler {
+    display: none !important;
+  }
+
+  .container {
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .result-container {
+    display: block !important;
+    margin: 0 !important;
+  }
+
+  .paper-preview {
+    display: block !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .pdf-page {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .pdf-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

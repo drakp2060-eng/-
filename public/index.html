@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مولد الأبحاث المدرسية | الصف الثاني الثانوي - مصر</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body data-theme="light">
+
+  <!-- Header -->
+  <header>
+    <button id="themeToggleBtn" class="theme-toggle-btn" title="تغيير المظهر">
+      <i class="fa-solid fa-moon"></i>
+      <span id="themeToggleText">الوضع الليلي</span>
+    </button>
+    <div class="header-brand">
+      <div class="brand-title">
+        <h1>مولد الأبحاث المدرسية الرسمية</h1>
+        <p>الصف الثاني الثانوي - جمهورية مصر العربية</p>
+      </div>
+      <div class="brand-logo">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- Research Form Card -->
+    <div class="form-card" id="formCard">
+      <form id="researchForm">
+        
+        <!-- Section 1: Subject & Topic -->
+        <div class="section-title">
+          <i class="fa-solid fa-book-open"></i> 1. اختيار المادة وموضوع البحث
+        </div>
+        
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="subjectSelect">المادة الدراسية:</label>
+            <select id="subjectSelect" required>
+              <option value="">-- اختر المادة --</option>
+              <option value="اللغة العربية">اللغة العربية</option>
+              <option value="التاريخ والوطنية">التاريخ والوطنية</option>
+              <option value="البرمجة والذكاء الاصطناعي">البرمجة والذكاء الاصطناعي</option>
+              <option value="الرياضيات">الرياضيات</option>
+              <option value="الفيزياء">الفيزياء</option>
+              <option value="اللغة الإنجليزية">اللغة الإنجليزية (English)</option>
+              <option value="المحاسبة">المحاسبة</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="researchTopic">الموضوع ومشروع البحث (العنوان):</label>
+            <input type="text" id="researchTopic" placeholder="مثال: دور الذكاء الاصطناعي في تطوير المدن الذكية" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="assignmentQuestion">أهم السؤال في ورقة التكاليف (مقترح تلقائي أو قابل للتعديل):</label>
+          <input type="text" id="assignmentQuestion" placeholder="سيتم اقتراح السؤال الرئيسي بناءً على المادة المختارة..." required>
+        </div>
+
+        <!-- Section 2: Cover Page Metadata -->
+        <div class="section-title" style="margin-top: 2rem;">
+          <i class="fa-solid fa-id-card"></i> 2. بيانات الصفحة الأولى الرسمية (غلاف البحث)
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="groupName">اسم المجموعة:</label>
+            <input type="text" id="groupName" value="مجموعة رواد المستقبل" required>
+          </div>
+          <div class="form-group">
+            <label for="supervisorInput">اسم المشرف (أستاذ المادة):</label>
+            <input type="text" id="supervisorInput" placeholder="أ. محمد أحمد" required>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="schoolInput">المدرسة وإدارة التعليم:</label>
+            <input type="text" id="schoolInput" value="مدرسة النور الثانوية بنين - إدارة وسط التعليمية" required>
+          </div>
+          <div class="form-group">
+            <label for="startDateInput">تاريخ بدء المشروع:</label>
+            <input type="date" id="startDateInput" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>عدد أشخاص المجموعة وأسماؤهم:</label>
+          <div id="membersContainer">
+            <div class="member-row">
+              <input type="text" placeholder="اسم الطالب الرباعي" class="memberNameInput" value="أحمد محمود حسن علي" required>
+              <button type="button" class="remove-member-btn" onclick="removeMember(this)"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div class="member-row">
+              <input type="text" placeholder="اسم الطالب الرباعي" class="memberNameInput" value="محمود إبراهيم سيد" required>
+              <button type="button" class="remove-member-btn" onclick="removeMember(this)"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          <button type="button" class="add-member-btn" onclick="addMember()">
+            <i class="fa-solid fa-plus"></i> إضافة طالب جديد للمجموعة
+          </button>
+        </div>
+
+        <!-- Section 3: Length Controls -->
+        <div class="section-title" style="margin-top: 2rem;">
+          <i class="fa-solid fa-sliders"></i> 3. تحكم طول وحجم البحث
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="wordCountSelect">عدد الكلمات التقريبي:</label>
+            <select id="wordCountSelect">
+              <option value="800">حوالي 800 كلمة (بحث قصير)</option>
+              <option value="1500">حوالي 1500 كلمة (بحث متوسط مفصل)</option>
+              <option value="2500">حوالي 2500 كلمة (بحث شامل ومتعمق)</option>
+              <option value="4000">حوالي 4000 كلمة (بحث أطروحة موسع)</option>
+              <option value="6000" selected>حوالي 6000 كلمة (بحث مطول وشامل)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pageCountInput">عدد الصفحات (بحد أقصى 30 صفحة):</label>
+            <input type="number" id="pageCountInput" min="1" max="30" value="9" required>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="generateBtn">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> إنشاء البحث العلمي الاحترافي الآن
+        </button>
+
+      </form>
+
+      <!-- Live Progress Box -->
+      <div class="progress-box" id="progressBox">
+        <div class="progress-header">
+          <i class="fa-solid fa-spinner fa-spin"></i> جاري إعداد وتوليد البحث العلمي...
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+        <div class="progress-status-text" id="progressStatusText">جاري تحليل الموضوع وتجهيز المراجع العلمية...</div>
+      </div>
+
+    </div>
+
+    <!-- Result & Preview Container -->
+    <div class="result-container" id="resultContainer">
+      <div class="result-actions">
+        <button class="action-btn" id="downloadPdfBtn">
+          <i class="fa-solid fa-file-pdf"></i> تنزيل البحث بصيغة PDF / طباعة
+        </button>
+        <button class="action-btn secondary" id="editAgainBtn">
+          <i class="fa-solid fa-pen-to-square"></i> تعديل البيانات أو موضوع آخر
+        </button>
+      </div>
+
+      <!-- Paper Preview Area -->
+      <div class="paper-preview" id="paperPreview">
+        <!-- Cover Page & Body will be injected here -->
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
