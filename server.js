@@ -4,7 +4,8 @@ const dotenv = require('dotenv');
 const path = require('path');
 const { GoogleGenAI } = require('@google/genai');
 
-const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
